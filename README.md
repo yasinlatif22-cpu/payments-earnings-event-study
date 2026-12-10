@@ -1,4 +1,12 @@
+<p align="center">
+  <img src="images/hero.gif" width="100%" alt="Animated drafting-sheet banner: 150 earnings releases, earnings days move 2 to 6 times more than normal days, beside a rotating 3D scatter of every release by EPS surprise, prior run-up and two-day abnormal return.">
+</p>
+
 # Payments Earnings Event Study: Visa, Mastercard and Peers
+
+| Sample | Result | What didn't work | Method |
+|---|---|---|---|
+| **150 releases**, 6 payments stocks, 2019-2026 | Earnings days move **2-6×** more than normal days (p ≤ 0.002, every stock) | EPS surprise and prior run-up did **not** predict direction | Market-model event study, hypotheses written down before the tests |
 
 **Question.** How much do earnings releases move payments stocks, and can the size or direction of the reaction be predicted?
 
@@ -6,7 +14,7 @@
 these stocks roughly 2 to 6 times more than normal days (p <= 0.002 for each stock). The study did not establish that EPS
 surprises or the prior 60-day run-up predicted the direction of the reaction.
 
-![Grouped bar chart of mean absolute abnormal return on earnings reaction days versus all other days for V, MA, AXP, PYPL, FIS and GPN; earnings days are 2 to 6 times larger for every stock.](outputs/earnings_vs_other_days.png)
+![Sheet 02: paired 3D blocks per stock, earnings reaction day against all other days, with ratios from 2.3x (MA) to 5.9x (PYPL).](images/earnings_vs_other.png)
 *Mean absolute abnormal return (market model vs SPY), earnings reaction day against all other days, per stock. Values are from
 the table in section 2. The "other days" figures are produced by `run_analysis.py`.*
 
@@ -64,11 +72,19 @@ Market-model abnormal returns: beta and alpha vs SPY estimated on the 250 tradin
 - **H3 (reaction falls with the prior 60-day market-adjusted run-up): not supported.** Peers only: slope +0.023 (R2 = 0.001, p = 0.73, clustered), the opposite sign. V and MA only: slope +0.067 (R2 = 0.02, p = 0.42, HC3).
 - 36 p-values are reported across the H2 and H3 regressions (9 groups x 2 hypotheses x 2 methods: the OLS p using cluster or HC3 as above, and the Spearman p). Two fall below 0.05: V, Spearman, H3 (p = 0.03, wrong sign, unaffected by any of this) and GPN, H2 (p = 0.049, HC3, wrong sign: GPN's slope is negative, surprise predicted positive) -- barely below the line, not comfortably below it; an earlier version of this fix used HC1 for single-ticker groups and got p = 0.01 for the same regression, which is exactly the anti-conservative behavior HC3 exists to correct for. Two of 36 is close to the 5% rate chance alone produces, so neither is treated as a finding.
 
+![Sheet 03: 3D scatter of all 150 releases by EPS surprise, prior 60-day run-up and CAR[0,+1], with the regression results beside it; the cloud shows no tilt.](images/surprise_cloud.png)
+
+<details>
+<summary><b>How the standard-error correction worked</b> (checked 2026-11-11)</summary>
+
 **How the correction worked (checked 2026-11-11, previously used plain OLS via `scipy.stats.linregress`, which assumes independent errors):** switching to robust standard errors did not change any slope or R2 -- those are OLS point estimates, unaffected by how the covariance is estimated. It also did not uniformly loosen the H2/H3 p-values: all three pooled H2 p-values got *tighter* (all: 0.22 -> 0.12; peers-only: 0.33 -> 0.17; core-only: 0.23 -> 0.10), while all three pooled H3 p-values got looser (all: 0.47 -> 0.54; peers-only: 0.71 -> 0.73; core-only: 0.35 -> 0.42). This is a real property of robust standard errors, not a bug: with few actual shared dates (13 of 136 unique reaction dates for "all" H2/H3; 4 of 96 for peers-only; 0 of 50 for core-only), the dominant effect for most groups is the move from a homoskedasticity assumption to a heteroskedasticity-robust one, which can tighten or loosen a given regression depending on how the regressor's variance relates to the residual's -- it is not guaranteed to move p-values in one direction. Verified the peers-only H2 number against plain HC1 (heteroskedasticity-robust, no clustering): HC1 gives p = 0.168, clustered gives p = 0.168 -- identical to three decimal places, confirming the actual date-clustering there (as opposed to heteroskedasticity) does almost nothing extra. For groups with zero shared dates (core-only, every single-ticker group), clustering is not actually possible -- every cluster has one observation, which collapses to HC1 -- so those groups use HC3 instead: it adds a leverage-based small-sample correction HC1 lacks, which is why core-only's H2 p moved from 0.07 (HC1-equivalent, in an earlier pass) to the 0.10 reported above, and why GPN's H2 p moved from 0.01 to 0.049. No pooled H2 or H3 result crosses p < 0.05 either way, so the "not supported" conclusions are unchanged.
 
-![Event study](outputs/event_study.png)
+</details>
 
 ## 3. Why did V and MA diverge?
+
+![Sheet 04: 3D stacked block splitting the +7.51-point V-minus-MA gap into +1.93 points from earnings windows and +5.59 from other days, beside the V, MA and SPY risk table.](images/v_vs_ma.png)
+
 The one-year gap (summed daily returns 8.67%; tracking error 11.68%; ratio 0.74, or 0.64 over the last 252 trading days) is ordinary for the pair. The largest single-day gap was Visa's reaction on 2026-04-29 (+8.26% vs MA +3.47%) after it reported fiscal Q2 after the close on 2026-04-28: adjusted EPS $3.31 vs. $3.10 consensus, revenue +17%, raised full-year guidance, and a $20B buyback. But earnings windows did not drive the full-year gap: V and MA earnings windows contributed +1.93 points of +7.51, and other days +5.59, because V's April gain was partly offset by MA outperforming V by about 2.8 and 3.2 points on its own earnings days in January and July. MA beat Q1 consensus (adjusted EPS $4.60 vs. $4.41) but fell on 2026-04-30, apparently because April-to-date data showed slowing cross-border growth. The explanations for the two April moves come from news coverage and have not been checked against primary filings. The largest gap days come from an exploratory listing in `run_analysis.py`; picking the top five after the fact is not a test.
 
 ## Pre-registered hypotheses (written before running the tests)
@@ -95,7 +111,7 @@ Mean absolute abnormal return in %, by trading day relative to the announcement 
 | 4 | 0.65 | 0.80 | 0.89 | 1.30 | 1.03 | 1.25 |
 | 5 | 1.04 | 0.92 | 1.04 | 1.55 | 1.13 | 1.61 |
 
-![Event-time profile](outputs/event_time_profile.png)
+![Sheet 01: 3D terrain of mean absolute abnormal return by stock and trading day from -3 to +5; Visa and PayPal peak on day +1, the others on day 0.](images/event_terrain.png)
 
 - Peak day: V on day +1 (reports after the close); MA, AXP, FIS and GPN on day 0 (before the open). PYPL peaks on day +1 but also has a large day 0, so its Yahoo timestamps look mixed. This supports the timing used in the event study.
 - Possible spillover (a hypothesis, not tested): MA's day -1 (1.56 vs about 0.7 on days -3 and -2) and V's day +2 (1.31 vs 0.58-0.83 on other non-reaction days) are elevated. In April and July 2026 Visa reported on a Tuesday after the close and Mastercard on the Thursday before the open, so MA's day -1 was Visa's reaction day and V's day +2 was Mastercard's announcement day. For example MA rose 3.47% on 2026-04-29 and V fell 1.50% on 2026-04-30. This looks like earnings news transferring between the two companies. If true, V and MA events are not independent -- but this is a next-day lag (V's day +2 is MA's own announcement day), not a same-day overlap, so clustering by exact reaction date (see H2/H3 above) does not correct for it. It remains an open risk that the pooled p-values are optimistic.
@@ -121,11 +137,13 @@ Rolling 126-day beta of V and MA vs SPY, 2019-2026 (`outputs/rolling_beta.png`).
 - `event_study.py`: market-model abnormal returns, tests, regressions (no downloads)
 - `run_analysis.py`: runs everything and writes tables and charts to `outputs/`
 - `test_core.py`: tests for the core calculations
+- `make_figures.py`: builds the drawing set in `images/` from `outputs/events.csv` and the tables above
 
 ```
 pip install -r requirements.txt
 python -m pytest -q
 python run_analysis.py
+python make_figures.py      # optional: rebuild images/
 ```
 
 Change `TICKER_A`, `TICKER_B` and `PEERS` in `config.py` to run another pair. V and MA release timing is set in `RELEASE_TIMING`; other stocks use Yahoo's timestamp, which is approximate. Delete `data/raw/` to download fresh data.
